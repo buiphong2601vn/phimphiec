@@ -1,0 +1,288 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent-rgb: 56 189 248; /* sky-400, tweakable from Settings */
+  --card-w: 176px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-abyss text-slate-100 antialiased;
+  font-family: var(--font-jakarta, 'Plus Jakarta Sans'), Inter, system-ui, sans-serif;
+  min-height: 100vh;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgb(var(--accent-rgb) / 0.35);
+  color: #f8fafc;
+}
+
+/* ---------- Scrollbars ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--accent-rgb) / 0.35) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(var(--accent-rgb) / 0.3);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--accent-rgb) / 0.55);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@layer components {
+  /* ---------- Liquid Glass primitives ---------- */
+  .glass {
+    @apply border border-white/15 bg-white/10 backdrop-blur-2xl;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22), 0 8px 32px rgba(2, 6, 23, 0.45);
+  }
+  .glass-strong {
+    @apply border border-white/20 bg-white/[0.16] backdrop-blur-2xl;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.3), 0 12px 40px rgba(2, 6, 23, 0.55);
+  }
+  .glass-soft {
+    @apply border border-white/10 bg-white/[0.06] backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  }
+  /* Frosted dropdown menus — deeper dim + heavy blur so the page
+     behind melts into a soft glow instead of showing through. */
+  .glass-menu {
+    @apply border border-white/10 bg-abyss/75 backdrop-blur-3xl;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12), 0 16px 48px rgba(2, 6, 23, 0.6);
+  }
+  /* Specular sheen sweeping the top edge of glass panels.
+     No overflow:hidden here — navbar dropdowns must escape the panel bounds;
+     the ::below sheen keeps its shape via border-radius: inherit. */
+  .specular {
+    position: relative;
+  }
+  .specular::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 45%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent);
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold text-white;
+    background: linear-gradient(135deg, rgb(var(--accent-rgb)), #0284c7);
+    box-shadow: 0 8px 28px rgb(var(--accent-rgb) / 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  }
+  .btn-accent:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 12px 36px rgb(var(--accent-rgb) / 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .btn-accent:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-glass {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 font-semibold text-slate-100 backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+    transition: background 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn-glass:hover {
+    @apply bg-white/20;
+    transform: translateY(-1px);
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200;
+  }
+
+  .input-glass {
+    @apply w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm text-slate-100 placeholder-slate-400 outline-none backdrop-blur-xl;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .input-glass:focus {
+    border-color: rgb(var(--accent-rgb) / 0.6);
+    box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.05) 25%,
+      rgba(255, 255, 255, 0.14) 50%,
+      rgba(255, 255, 255, 0.05) 75%
+    );
+    background-size: 600px 100%;
+    @apply animate-shimmer;
+  }
+
+  .glow-text {
+    text-shadow: 0 0 24px rgb(var(--accent-rgb) / 0.8);
+  }
+
+  .badge-upcoming {
+    animation: pulse-glow 2.2s ease-in-out infinite;
+    box-shadow: 0 0 16px rgb(var(--accent-rgb) / 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* ---------- Compact mode ---------- */
+.compact {
+  --card-w: 140px;
+}
+.compact .movie-title {
+  @apply text-xs;
+}
+
+/* ---------- Reduced motion ---------- */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ---------- Player range inputs ---------- */
+input[type='range'].pp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  outline: none;
+  cursor: pointer;
+}
+input[type='range'].pp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgb(var(--accent-rgb));
+  box-shadow: 0 0 12px rgb(var(--accent-rgb) / 0.8);
+  transition: transform 0.15s ease;
+}
+input[type='range'].pp-range::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+input[type='range'].pp-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: rgb(var(--accent-rgb));
+}
+
+/* ---------- Player seek bar (custom div) ---------- */
+.seek-wrap {
+  touch-action: none; /* chặn trình duyệt biến cú kéo thành cuộn trang */
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  /* vùng chạm to hơn cho ngón tay nhưng thanh visual giữ nguyên độ dày */
+  .seek-wrap {
+    padding: 10px 0;
+  }
+}
+.pp-seek {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: height 0.15s ease;
+}
+.pp-seek:hover {
+  height: 8px;
+}
+.pp-seek .pp-seek-buffered {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.25);
+}
+.pp-seek .pp-seek-played {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(var(--accent-rgb)), #0284c7);
+  box-shadow: 0 0 12px rgb(var(--accent-rgb) / 0.7);
+}
+.pp-seek .pp-seek-knob {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.15s ease;
+  box-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.9);
+}
+.pp-seek:hover .pp-seek-knob {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ---------- Touch optimization ---------- */
+@media (pointer: fine) {
+  .coarse-only {
+    display: none !important;
+  }
+}
+@media (pointer: coarse) {
+  .fine-only {
+    display: none !important;
+  }
+  /* Thanh tua dày hơn, núm luôn hiện để kéo dễ */
+  .pp-seek {
+    height: 10px;
+  }
+  .pp-seek:hover {
+    height: 12px;
+  }
+  .pp-seek .pp-seek-knob {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  /* Nút điều khiển player to hơn cho ngón tay */
+  .player-ctrl {
+    padding: 12px !important;
+  }
+}
+
+/* Line clamp helpers */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
